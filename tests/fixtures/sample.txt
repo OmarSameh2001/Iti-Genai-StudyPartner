@@ -1,0 +1,2 @@
+A router forwards packets between networks.
+A switch forwards frames within one network.

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Study Partner</title>
+    <link rel="icon" href="data:,">
+    <!-- A plain script, not a module, so the saved theme applies before first paint. -->
+    <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <!-- The router adds the href once someone is logged in. -->
+      <a class="brand" id="brand">Study Partner</a>
+      <div class="site-nav">
+        <nav class="site-nav" id="user-nav" aria-label="Main" hidden>
+          <a href="#/" id="nav-subjects">Subjects</a>
+          <span class="user-text" id="current-user"></span>
+          <button type="button" id="logout">Log out</button>
+        </nav>
+        <div>
+          <label class="visually-hidden" for="theme-switch">Theme</label>
+          <select class="theme-switch" id="theme-switch">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" id="main" tabindex="-1">
+      <p class="muted">Loading…</p>
+      <noscript>Study Partner needs JavaScript.</noscript>
+    </main>
+
+    <footer class="site-footer">
+      <p>Study Partner keeps everything in this browser. Clearing site data deletes it.</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+# dependencies (test tools only)
+node_modules/
+
+# test output
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# logs and local settings
+*.log
+.env*
+
+# operating system
+.DS_Store
+Thumbs.db

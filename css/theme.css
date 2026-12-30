@@ -1,0 +1,57 @@
+/*
+ * Colours taken from https://iti.gov.eg/home
+ * The only file in the app that contains colour values.
+ * Each light-dark() pair is (light mode, dark mode).
+ * The ITI site has a light theme only; the dark values are our own,
+ * built from the same colour family.
+ */
+:root {
+  color-scheme: light dark; /* follows the system */
+
+  /* Surfaces */
+  --background: light-dark(#ffffff, #0e0e15); /* page */
+  --header-bg: light-dark(#f8f9fa, #1f1f2d); /* top bar */
+  --surface: light-dark(#ffffff, #1f1f2d); /* cards, dialogs, inputs */
+  --surface-muted: light-dark(#eaeaea, #303045); /* hover rows, chips, code */
+
+  /* Text */
+  --foreground: light-dark(#222629, #f8f9fa); /* main text */
+  --heading: light-dark(#303045, #f8f9fa); /* titles */
+  --muted: light-dark(#5c5c5c, #bfbfd3); /* secondary text */
+  --nav-text: light-dark(#707070, #bfbfd3); /* navigation links */
+
+  /* Lines */
+  --border: light-dark(#d9d9d9, #40405d); /* decorative dividers */
+  --control-border: light-dark(#878787, #7a7aa3); /* input and button outlines */
+  --shadow: light-dark(#b0b0b0, #000000); /* card and button shadows */
+
+  /* Brand */
+  --primary: #bd262b; /* main button fill */
+  --primary-hover: #971e22; /* main button hover */
+  --primary-text: light-dark(#bd262b, #eb9b9e); /* links, active tab */
+  --secondary: light-dark(#303045, #535378); /* dark button fill */
+  --accent: #3e8cb7; /* blue button fill */
+  --title-bar: light-dark(#75171b, #e4797d); /* bar beside section titles */
+  --on-fill: #f8f9fa; /* text on filled buttons */
+
+  /* Footer */
+  --footer-bg: light-dark(#303045, #1f1f2d);
+  --footer-text: #f8f9fa;
+  --footer-hover: #c4c4c4;
+
+  /* States */
+  --info: light-dark(#285a76, #94c2db); /* source citations, notices */
+  --success: light-dark(#496a23, #b2d787); /* correct, ready */
+  --warning: light-dark(#8a5200, #d8a200); /* processing, not from material */
+  --danger: light-dark(#971e22, #eb9b9e); /* errors, wrong, delete */
+  --focus: light-dark(#327295, #76b0d1); /* focus ring */
+}
+
+/* Manual theme choice; without data-theme the system setting applies. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

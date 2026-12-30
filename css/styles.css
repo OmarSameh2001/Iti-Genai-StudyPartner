@@ -1,0 +1,558 @@
+/*
+ * Layout and components. Colours come only from the tokens in theme.css;
+ * link theme.css before this file.
+ * Shapes, type and spacing follow https://iti.gov.eg/home
+ */
+
+/* ---------- Fonts ---------- */
+@font-face {
+  font-family: "Roboto";
+  src: url("../fonts/roboto-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Roboto";
+  src: url("../fonts/roboto-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Momo Trust Display";
+  src: url("../fonts/momo-trust-display-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Roboto, "Segoe UI", Arial, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  letter-spacing: 0.025em;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  color: var(--heading);
+  line-height: 1.25;
+  text-transform: capitalize;
+}
+
+h1 { font-size: 2.1rem; font-weight: 900; }
+h2 { font-size: 1.6rem; font-weight: 700; }
+h3 { font-size: 1.25rem; font-weight: 600; }
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--primary-text);
+}
+
+code {
+  background: var(--surface-muted);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Keeps the ring off the page heading. */
+#main:focus-visible {
+  outline-offset: 0.75rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Title with the dark red bar beside it. */
+.section-title {
+  margin-bottom: 1.25rem;
+  padding-inline-start: 0.85rem;
+  border-inline-start: 0.42rem solid var(--title-bar);
+}
+
+.section-title :last-child {
+  margin-bottom: 0;
+}
+
+/* ITI's display face, for page sub-titles and big numbers. */
+.display {
+  color: var(--primary-text);
+  font-family: "Momo Trust Display", Roboto, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+/* ---------- Header and footer ---------- */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 5.3rem;
+  padding: 0.75rem max(1rem, (100% - 72rem) / 2);
+  background: var(--header-bg);
+}
+
+.brand {
+  color: var(--primary-text);
+  font-size: 1.4rem;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.7rem;
+  margin-inline-start: auto;
+}
+
+.site-nav a,
+.tabs a {
+  color: var(--nav-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+  color: var(--primary-text);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.site-footer {
+  margin-top: auto;
+  padding: 2.5rem max(1.7rem, (100% - 72rem) / 2);
+  background: var(--footer-bg);
+  color: var(--footer-text);
+  font-size: 0.9rem;
+  font-weight: 300;
+}
+
+.site-footer h2,
+.site-footer h3 {
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.site-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--footer-hover);
+}
+
+/* ---------- Layout ---------- */
+.container {
+  width: min(72rem, 100% - 2rem);
+  margin: 2.5rem auto;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Empty message boxes would leave a double gap. */
+.stack > div:empty {
+  display: none;
+}
+
+/* An empty status line stays rendered, so it still announces, but takes no room. */
+.stack > [role="status"]:empty {
+  position: absolute;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.row-between {
+  justify-content: space-between;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1.7rem;
+}
+
+.card {
+  padding: 1.7rem;
+  border-radius: 0.95rem;
+  background: var(--surface);
+  box-shadow: 0 0.5rem 1.6rem var(--shadow);
+}
+
+.card h2,
+.card h3 {
+  color: var(--primary-text);
+}
+
+/* Slate strip across the top of a card. */
+.card-header {
+  margin: -1.7rem -1.7rem 1.25rem;
+  padding: 1.25rem 1.7rem;
+  border-radius: 0.95rem 0.95rem 0 0;
+  background: var(--secondary);
+  color: var(--on-fill);
+}
+
+.card .card-header h2,
+.card .card-header h3 {
+  margin: 0;
+  color: inherit;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.list > li:hover {
+  background: var(--surface-muted);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Names typed by the user: shown as typed, and long ones wrap. */
+.user-text {
+  overflow-wrap: anywhere;
+  text-transform: none;
+}
+
+.small {
+  font-size: 0.875rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.7rem;
+  border: 1px solid var(--control-border);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  box-shadow: 0 0 0.2rem var(--shadow);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+button:not(:disabled):hover,
+.button:hover {
+  transform: translateY(1px);
+  opacity: 0.75;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button-primary,
+.button-secondary,
+.button-accent {
+  border-color: transparent;
+  color: var(--on-fill);
+}
+
+.button-primary { background: var(--primary); }
+.button-primary:not(:disabled):hover { background: var(--primary-hover); }
+.button-secondary { background: var(--secondary); }
+.button-accent { background: var(--accent); }
+
+.button-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* ---------- Forms ---------- */
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="url"],
+input[type="number"],
+input[type="file"],
+select,
+textarea {
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+}
+
+textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  accent-color: var(--primary);
+}
+
+/* Room for the focus ring above a hint. */
+input ~ p {
+  margin-top: 0.35rem;
+}
+
+.field {
+  flex: 1 1 10rem;
+}
+
+.theme-switch {
+  width: auto;
+}
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs a {
+  padding: 0.7rem 1.1rem;
+  border-bottom: 3px solid transparent;
+}
+
+.tabs a:hover,
+.tabs a[aria-current="page"] {
+  border-bottom-color: var(--primary-text);
+  color: var(--primary-text);
+}
+
+/* ---------- Status and messages ---------- */
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.badge-info { color: var(--info); }
+.badge-success { color: var(--success); }
+.badge-warning { color: var(--warning); }
+.badge-danger { color: var(--danger); }
+
+/* Errors and wrong answers also need an icon or words in the text. */
+.notice {
+  padding: 0.75rem 1rem;
+  border-inline-start: 0.42rem solid var(--info);
+  border-radius: 0.6rem;
+  background: var(--surface-muted);
+}
+
+.notice-success { border-inline-start-color: var(--success); }
+.notice-warning { border-inline-start-color: var(--warning); }
+.notice-danger { border-inline-start-color: var(--danger); }
+
+.error {
+  color: var(--danger);
+}
+
+.error:empty {
+  margin: 0;
+}
+
+.spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--border);
+  border-top-color: var(--primary-text);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}
+
+/* ---------- Chat ---------- */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.message {
+  max-width: 85%;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.95rem;
+  background: var(--surface);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message-user {
+  align-self: flex-end;
+  background: var(--surface-muted);
+}
+
+.sources {
+  margin-top: 0.5rem;
+  color: var(--info);
+  font-size: 0.85rem;
+}
+
+/* ---------- Quiz and tasks ---------- */
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.6rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: var(--surface-muted);
+}
+
+.option-correct { border: 2px solid var(--success); }
+.option-wrong { border: 2px solid var(--danger); }
+
+/* ---------- Progress ---------- */
+progress {
+  width: 100%;
+  height: 0.6rem;
+  accent-color: var(--primary);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  background: var(--surface-muted);
+  color: var(--heading);
+}
+
+th,
+td {
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+}
+
+/* ---------- Dialog ---------- */
+dialog {
+  width: min(28rem, 100% - 2rem);
+  padding: 1.7rem;
+  border: 0;
+  border-radius: 0.95rem;
+  background: var(--surface);
+  box-shadow: 0 0.5rem 1.6rem var(--shadow);
+  color: var(--foreground);
+}
+
+dialog::backdrop {
+  background: var(--background);
+  opacity: 0.8;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 36rem) {
+  h1 { font-size: 1.7rem; }
+  .site-header { padding: 0.75rem 1rem; }
+  .site-nav { width: 100%; margin: 0; gap: 1rem; }
+  .container { margin: 1.25rem auto; }
+  .message { max-width: 100%; }
+}
