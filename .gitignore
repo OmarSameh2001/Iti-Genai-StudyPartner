@@ -14,3 +14,7 @@ coverage/
 # operating system
 .DS_Store
 Thumbs.db
+
+# PDF.js character tables: only some Chinese, Japanese and Korean PDFs need them.
+# To restore them, copy cmaps/ from the pdfjs-dist 6.5.438 package.
+vendor/pdfjs/cmaps/

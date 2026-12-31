@@ -24,7 +24,7 @@ A subject with no material still works: quizzes and tasks come from the model's 
 | App | HTML, CSS, JavaScript (ES modules) | Runs as written, nothing to compile |
 | Serving | Any static file server on `localhost` | ES modules don't load from a double-clicked file |
 | LLM runtime | Ollama at `http://localhost:11434` | Already installed; accepts requests from `localhost` pages by default |
-| Chat model | `qwen2.5:3b` (1.9 GB) | Already pulled, fits in 4 GB of video memory |
+| Chat model | `qwen3.5-256k:0.8b` | The user's choice: a small local model. Requests turn thinking off |
 | Embeddings | `nomic-embed-text` | Small; needs `ollama pull nomic-embed-text` |
 | App data and files | IndexedDB | Built into the browser, holds records and uploaded files |
 | Vector search | Cosine similarity in JavaScript | Fast enough for one person's study material |
@@ -40,7 +40,7 @@ If your material is in Arabic, use `bge-m3` for embeddings instead. Decide befor
 Upload  -> extract text per page -> split into chunks -> embed -> store in IndexedDB
 Ask     -> embed question -> top 5 chunks in this subject -> model answers from them
 Quiz    -> pick chunks (weak topics first) -> one question per chunk -> validate -> save
-Grade   -> choice questions: compared in code; short answers: model grades against the chunk
+Grade   -> choice questions: compared in code; short answers: model compares with the model answer
 Delete  -> remove chunks, saved questions, attempts, tasks, records and the file
 ```
 
@@ -54,17 +54,21 @@ Working rules for building it (models, chunking, safety, colours, testing) are i
 |---|---|
 | `users` | id, username (unique), passwordHash, salt, createdAt |
 | `subjects` | id, userId, name, createdAt |
-| `documents` | id, subjectId, filename, pages, status (`uploaded`, `processing`, `ready`, `failed`), embedModel, createdAt |
+| `documents` | id, subjectId, filename, pages, status (`uploaded`, `processing`, `ready`, `failed`), embedModel, error (why indexing failed), createdAt |
 | `files` | id (same as the document), blob |
 | `chunks` | id, subjectId, documentId, page, text, vector |
 | `quizzes` | id, subjectId, difficulty, createdAt |
-| `questions` | id, subjectId, quizId, documentId and chunkId (empty if not from material), type, topic, prompt, options, answer, explanation |
+| `questions` | id, subjectId, quizId, documentId and chunkId (empty if not from material), position, type, topic, prompt, options, answer, explanation |
 | `attempts` | id, subjectId, questionId, userAnswer, score, feedback, createdAt |
 | `tasks` | id, subjectId, documentId, topic, instructions, checklist, answer, status, createdAt |
 
+Questions and tasks are saved as each one is made, and a task's answer is saved as it is typed. Checklist ticks are not saved.
+
+**localStorage** holds the logged-in user's id, the Ollama settings and the theme choice.
+
 ## Screens
 
-One `index.html` with hash routing. Only `#/login` and `#/register` are open; any other address sends a logged-out visitor to `#/login`, then back after logging in. The header shows the username and a log out button.
+One `index.html` with hash routing. Only `#/login` and `#/register` are open; any other address sends a logged-out visitor to `#/login`, then back after logging in. The header shows whether the AI is ready, the username, the Settings and log out buttons, and the theme switch.
 
 | Address | Shows |
 |---|---|
@@ -85,10 +89,15 @@ js/db.js            IndexedDB access
 js/auth.js          register, log in, log out, current user
 js/ollama.js        health check, chat and embedding calls
 js/ingest.js        extract, chunk, embed
-js/quiz.js          quiz and task generation, grading
+js/ask.js           search the subject and answer with sources
+js/quiz.js          quiz generation and grading
+js/tasks.js         task generation
 js/logic.js         pure functions: chunking, search, validation, weak topics
+js/ui.js            small DOM helpers: fields, dialogs, notices
+js/theme.js         applies the saved theme before first paint
 js/views/           one file per screen or tab
 vendor/pdfjs/       PDF.js
+demo/               sample study files
 tests/              see Testing
 ```
 
@@ -107,6 +116,7 @@ Follows [iti.gov.eg](https://iti.gov.eg/home): its red, slate and blue colours, 
 tests/unit/*.test.js   node:test
 tests/e2e/*.spec.js    Playwright, in light and dark
 tests/fixtures/        small sample files and a fake Ollama server
+tests/static-server.js serves the app (npm run serve)
 ```
 
 Fake replies can't test the quality of answers and questions, so that is checked by hand with the real model.
@@ -152,7 +162,7 @@ Steps 1 to 9 are a complete project on their own. If Day 2 runs short, drop from
 | Small model returns broken or wrong questions | JSON schema output, validation, one retry, one question per call, show the source |
 | Short-answer grading is unreliable | Show the model answer and let you override the score |
 | Generation is slow on a GTX 1650 | Show questions as each one finishes |
-| Scanned PDFs have no text | Reject with a clear message; OCR is out of scope |
+| Scanned PDFs have no text | Indexing fails with a clear message; OCR is out of scope |
 | Browser storage gets cleared | Ask the browser for persistent storage; keep the original files |
 | Closing the tab stops indexing or generation | Warn before leaving; unfinished files can be indexed again |
 

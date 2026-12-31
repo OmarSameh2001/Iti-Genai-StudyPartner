@@ -44,14 +44,17 @@ test("uploads PDF, TXT and MD files that survive a reload", async ({ page }) => 
   await upload(page, samples.map(fixture));
   await expect(page.getByRole("status")).toHaveText("Uploaded 3 of 3 files.");
   await expect(page.getByLabel("Upload files")).toHaveValue("");
-  await page.reload();
   const items = page.getByRole("list", { name: "Files" }).getByRole("listitem");
+  // Indexing starts by itself; sample.pdf is a blank page.
+  const outcomes = { "sample.pdf": "Failed", "sample.txt": "Ready", "sample.md": "Ready" };
+  const expectOutcomes = async () => {
+    for (const name of samples) await expect(items.filter({ hasText: name })).toContainText(outcomes[name]);
+  };
+  await expectOutcomes();
+  await page.reload();
   await expect(items).toHaveCount(3);
-  for (const name of samples) {
-    const item = items.filter({ hasText: name });
-    await expect(item).toContainText("Added ");
-    await expect(item).toContainText("Not indexed yet");
-  }
+  for (const name of samples) await expect(items.filter({ hasText: name })).toContainText("Added ");
+  await expectOutcomes();
   const stored = await storedFiles(page);
   for (const name of samples) {
     expect(stored[name], name).toEqual([...readFileSync(fixture(name))]);

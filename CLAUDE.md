@@ -2,7 +2,7 @@
 
 Local study app: the user creates subjects, uploads material, and gets answers, quizzes and tasks from a local LLM. Scope, data model and schedule are in [PLAN.md](PLAN.md).
 
-**Status:** the plan, the styles and the fonts exist. No HTML or JavaScript yet.
+**Status:** the app is built: login, subjects, material, Ask, Quiz, Tasks and Progress, with tests. [README.md](README.md) says how to run it.
 
 ## Rules
 
@@ -15,7 +15,7 @@ Local study app: the user creates subjects, uploads material, and gets answers, 
 **Serving.** The app runs from a static file server on `localhost`, not from a double-clicked file.
 
 **Models.** Hardware is a GTX 1650 with 4 GB.
-- Chat: `qwen2.5:3b`. Embeddings: `nomic-embed-text`. The Ollama address and model names come from a settings dialog, kept in `localStorage`.
+- Chat: `qwen3.5-256k:0.8b`. Embeddings: `nomic-embed-text`. The Ollama address and model names come from a settings dialog, kept in `localStorage`.
 - `nomic-embed-text` needs the prefixes `search_document: ` and `search_query: `.
 - Set `num_ctx` explicitly (4096) and keep prompts within it.
 - Run generation requests one at a time.

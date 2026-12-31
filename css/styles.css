@@ -520,6 +520,11 @@ table {
   border-collapse: collapse;
 }
 
+/* A wide table scrolls by itself on a narrow screen, so words are not cut apart. */
+.table-scroll {
+  overflow-x: auto;
+}
+
 th {
   background: var(--surface-muted);
   color: var(--heading);
@@ -543,6 +548,20 @@ dialog {
   color: var(--foreground);
 }
 
+/* Keeps a long dialog's buttons in reach while the rest scrolls. */
+.dialog-actions {
+  position: sticky;
+  bottom: -1.7rem;
+  margin-bottom: -1.7rem;
+  padding-block: 0.85rem 1.7rem;
+  background: var(--surface);
+}
+
+/* So a focused control is not scrolled to a place under those buttons. */
+dialog:has(.dialog-actions) {
+  scroll-padding-bottom: 6rem;
+}
+
 dialog::backdrop {
   background: var(--background);
   opacity: 0.8;
@@ -554,5 +573,21 @@ dialog::backdrop {
   .site-header { padding: 0.75rem 1rem; }
   .site-nav { width: 100%; margin: 0; gap: 1rem; }
   .container { margin: 1.25rem auto; }
+  /* So all five subject tabs fit. */
+  .tabs a { padding-inline: 0.5rem; }
   .message { max-width: 100%; }
+}
+
+/* Options under review: nothing to click. */
+.options {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+li.option { cursor: default; }
+
+legend {
+  margin-bottom: 0.25rem;
+  font-weight: 600;
 }

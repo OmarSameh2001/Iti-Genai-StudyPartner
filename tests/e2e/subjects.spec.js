@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { readStore, signInAs } from "./helpers.js";
+import { addSubjectWithText, readStore, signInAs } from "./helpers.js";
 
 const cardLink = (page, name) => page.getByRole("main").getByRole("link", { name, exact: true });
 const dialog = (page) => page.getByRole("dialog");
@@ -49,8 +49,9 @@ test("deletes only after confirming", async ({ page }) => {
   await addSubject(page, "Databases");
   await addSubject(page, "Networks");
   await page.getByRole("button", { name: "Delete Databases" }).click();
-  await expect(dialog(page)).toContainText("its files will be deleted");
-  await expect(dialog(page)).toHaveAccessibleDescription(/"Databases" and its files will be deleted/);
+  await expect(dialog(page)).toHaveAccessibleDescription(
+    /"Databases" will be deleted with its files, quizzes, tasks and scores\./,
+  );
   await dialog(page).getByRole("button", { name: "Cancel" }).click();
   await expect(cardLink(page, "Databases")).toBeVisible();
 
@@ -135,4 +136,96 @@ test("rename refuses an empty or too long name", async ({ page }) => {
   await save.click();
   await expect(dialog(page)).toContainText("Error: Use at most 80 characters.");
   expect((await readStore(page, "subjects")).map((subject) => subject.name)).toEqual(["Networks"]);
+});
+
+/** Gives a subject a taken quiz and two tasks, one of them done. */
+function addWork(page, subjectId, scores) {
+  return page.evaluate(
+    async ({ subjectId, scores }) => {
+      const db = await import("/js/db.js");
+      const userId = localStorage.getItem((await import("/js/auth.js")).USER_KEY);
+      const quiz = await db.addQuiz(userId, subjectId, { difficulty: "easy" });
+      const answers = [];
+      for (const score of scores) {
+        const question = await db.addQuestion(userId, quiz.id, {
+          type: "true-false",
+          topic: "DNS",
+          prompt: "?",
+          options: ["True", "False"],
+          answer: "True",
+          explanation: ".",
+        });
+        answers.push({ questionId: question.id, userAnswer: "True", score });
+      }
+      await db.addAttempts(userId, quiz.id, answers);
+      for (const status of ["done", "open"]) {
+        const task = await db.addTask(userId, subjectId, { topic: "DNS", instructions: "x", checklist: ["1", "2"] });
+        await db.updateTask(userId, task.id, { status });
+      }
+    },
+    { subjectId, scores },
+  );
+}
+
+const card = (page, name) => page.getByRole("article").filter({ has: page.getByRole("link", { name, exact: true }) });
+
+test("each card shows its files, average score and tasks done", async ({ page }) => {
+  const files = [{ filename: "a.txt", text: "One." }, { filename: "b.txt", text: "Two." }];
+  const { subjectId } = await addSubjectWithText(page, "Networks", files);
+  await addSubjectWithText(page, "Databases", []);
+  await addWork(page, subjectId, [1, 0.5]);
+  await page.reload();
+  await expect(card(page, "Networks")).toContainText("2 files · Average score 75% · 1 of 2 tasks done");
+  await expect(card(page, "Databases")).toContainText("0 files · No quiz score yet · No tasks yet");
+});
+
+test("deleting a subject leaves none of its quizzes, tasks or scores", async ({ page }) => {
+  const { subjectId } = await addSubjectWithText(page, "Networks", [{ filename: "a.txt", text: "One." }]);
+  await addWork(page, subjectId, [1]);
+  await page.reload();
+  await page.getByRole("button", { name: "Delete Networks" }).click();
+  await dialog(page).getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByText("No subjects yet.")).toBeVisible();
+  for (const store of ["documents", "files", "chunks", "quizzes", "questions", "attempts", "tasks"]) {
+    expect(await readStore(page, store), store).toEqual([]);
+  }
+});
+
+test("the figures of a subject are only its owner's", async ({ page }) => {
+  const { subjectId } = await addSubjectWithText(page, "Private", [{ filename: "a.txt", text: "One." }]);
+  await addWork(page, subjectId, [1]);
+  await signInAs(page, "other");
+  await expect(page.getByText("No subjects yet.")).toBeVisible();
+  const seen = await page.evaluate(async () => {
+    const db = await import("/js/db.js");
+    const userId = localStorage.getItem((await import("/js/auth.js")).USER_KEY);
+    return (await db.listSubjectStats(userId)).size;
+  });
+  expect(seen).toBe(0);
+});
+
+test("lists many subjects with their progress quickly", async ({ page }) => {
+  await page.evaluate(async () => {
+    const db = await import("/js/db.js");
+    const userId = localStorage.getItem((await import("/js/auth.js")).USER_KEY);
+    for (let i = 0; i < 100; i += 1) {
+      const subject = await db.addSubject(userId, `Subject ${i}`);
+      for (let j = 0; j < 5; j += 1) {
+        await db.addTask(userId, subject.id, { topic: "t", instructions: "x", checklist: ["1", "2"] });
+      }
+    }
+  });
+  // Counted rather than timed: the work must not grow with the number of subjects.
+  await page.addInitScript(() => {
+    const open = IDBDatabase.prototype.transaction;
+    window.transactions = 0;
+    IDBDatabase.prototype.transaction = function (...args) {
+      window.transactions += 1;
+      return open.apply(this, args);
+    };
+  });
+  await page.reload();
+  await expect(page.getByRole("article")).toHaveCount(100);
+  await expect(card(page, "Subject 99")).toContainText("0 of 5 tasks done");
+  expect(await page.evaluate(() => window.transactions)).toBeLessThan(10);
 });

@@ -1,0 +1,2 @@
+# Line endings must not be rewritten: PDF offsets count bytes.
+*.pdf binary

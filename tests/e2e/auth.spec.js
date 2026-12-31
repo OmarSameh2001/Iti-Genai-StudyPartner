@@ -203,7 +203,8 @@ test("only the user id is kept, and no plain password", async ({ page }) => {
   expect(Buffer.from(users[0].salt, "base64")).toHaveLength(16);
 
   const stored = await page.evaluate(() => ({
-    local: Object.entries(localStorage),
+    // The AI settings are there before every test (playwright.config.js).
+    local: Object.entries(localStorage).filter(([key]) => key !== "study-partner:settings"),
     session: Object.entries(sessionStorage),
   }));
   expect(stored.local).toEqual([[USER_KEY, users[0].id]]);

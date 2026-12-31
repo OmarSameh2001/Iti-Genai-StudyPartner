@@ -1,10 +1,13 @@
 // Router. Checks for a logged-in user before any page renders.
 import { getCurrentUser, logout, USER_KEY } from "./auth.js";
 import { NotFoundError } from "./db.js";
+import { keepIndexingFor } from "./ingest.js";
 import { parseRoute } from "./logic.js";
 import { el, notice } from "./ui.js";
 import { renderLogin } from "./views/login.js";
+import { renderQuiz } from "./views/quiz.js";
 import { renderRegister } from "./views/register.js";
+import { clearHealth, updateHealth } from "./views/settings.js";
 import { renderSubject } from "./views/subject.js";
 import { renderSubjects } from "./views/subjects.js";
 
@@ -15,6 +18,7 @@ const views = {
   register: renderRegister,
   subjects: renderSubjects,
   subject: renderSubject,
+  quiz: renderQuiz,
   "not-found": renderNotFound,
 };
 
@@ -23,6 +27,9 @@ const brand = document.getElementById("brand");
 const userNav = document.getElementById("user-nav");
 let latest = 0;
 let hadUser = false; // a user has been logged in since this page loaded
+let page = null; // AbortController of the page on screen
+let asked = null; // user and address of the latest call of route()
+let shown = null; // user and address of the page in main
 
 function renderNotFound() {
   return el(
@@ -35,6 +42,8 @@ function renderNotFound() {
 
 function showHeader(user, routeName) {
   userNav.hidden = !user;
+  if (!user) clearHealth();
+  keepIndexingFor(user?.id ?? null);
   document.getElementById("current-user").textContent = user?.username ?? "";
   const subjectsLink = document.getElementById("nav-subjects");
   if (routeName === "subjects") subjectsLink.setAttribute("aria-current", "page");
@@ -43,11 +52,23 @@ function showHeader(user, routeName) {
   else brand.removeAttribute("href");
 }
 
-/** Renders the page for the current address. Views get { user, params, refresh }. */
+/**
+ * Renders the page for the current address. Views get { user, params, refresh,
+ * signal }; the signal aborts when the page is left or drawn again.
+ */
 async function route() {
   const turn = ++latest;
   const target = parseRoute(location.hash);
-  for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close("");
+  page?.abort();
+  page = new AbortController();
+  const { signal } = page;
+  const where = `${localStorage.getItem(USER_KEY)} ${location.hash}`;
+  // A page's own questions go with it. Settings belongs to the header, so a
+  // redraw of the same page must not throw away what is being typed there.
+  for (const dialog of document.querySelectorAll("dialog[open]")) {
+    if (where !== asked || !dialog.hasAttribute("data-outlives-redraw")) dialog.close("");
+  }
+  asked = where;
 
   let content;
   try {
@@ -70,8 +91,10 @@ async function route() {
       return;
     }
     showHeader(user, target.name);
-    content = await views[target.name]({ user, params: target.params, refresh: route });
+    if (user) updateHealth(); // not awaited: the page does not wait for Ollama
+    content = await views[target.name]({ user, params: target.params, refresh: route, signal });
   } catch (error) {
+    if (turn !== latest) return; // most likely the abort of a page already left
     if (error instanceof NotFoundError) {
       content = renderNotFound();
     } else {
@@ -87,8 +110,12 @@ async function route() {
   if (turn !== latest) return; // a newer page took over while this one loaded
 
   main.replaceChildren(content);
+  const moved = where !== shown;
+  shown = where;
   document.title = `${main.querySelector("h1")?.textContent ?? "Page"} · Study Partner`;
-  if (turn > 1 && !main.contains(document.activeElement)) main.focus();
+  // A redraw leaves focus alone in the header; focus that was in main is now on body.
+  const focus = document.activeElement;
+  if (turn > 1 && !main.contains(focus) && (moved || focus === document.body)) main.focus();
 }
 
 document.getElementById("logout").addEventListener("click", () => {

@@ -47,7 +47,7 @@ export function textField({ label, hint, ...inputProps }) {
 }
 
 /** Shows a dialog; resolves with its returnValue ("" when cancelled or closed). */
-function showDialog(dialog) {
+export function showDialog(dialog) {
   return new Promise((resolve) => {
     dialog.addEventListener("close", () => {
       dialog.remove();
@@ -98,4 +98,21 @@ export async function promptDialog({ title, label, value = "", confirmLabel, val
     else dialog.close("confirm");
   });
   return (await showDialog(dialog)) === "confirm" ? field.input.value : null;
+}
+
+let busy = 0;
+
+function warnBeforeLeaving(event) {
+  event.preventDefault();
+  event.returnValue = ""; // older browsers need this as well
+}
+
+/** Runs `work`, warning before the tab is closed while any such work is running. */
+export async function whileBusy(work) {
+  if (++busy === 1) window.addEventListener("beforeunload", warnBeforeLeaving);
+  try {
+    return await work();
+  } finally {
+    if (--busy === 0) window.removeEventListener("beforeunload", warnBeforeLeaving);
+  }
 }
